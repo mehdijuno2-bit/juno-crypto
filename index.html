@@ -53,11 +53,18 @@ button,input{font:inherit}button{cursor:pointer}.top{position:sticky;top:0;z-ind
     <div class="card"><h2>Welcome</h2><p class="muted">Your account is connected through Supabase Authentication. Use the navigation buttons to open each section.</p></div>
    </section>
    <section class="page" id="page-mining">
-    <h2>⚡ Virtual Mining</h2><div class="plan-grid">
-     <article class="plan"><h3>🥉 LEVEL 1</h3><div class="rate">x1</div><p class="muted">Starter demo level</p><button class="btn claim" data-level="1">Start demo</button></article>
-     <article class="plan"><h3>🥈 LEVEL 2</h3><div class="rate">x2</div><p class="muted">Explorer demo level</p><button class="btn claim" data-level="2">Start demo</button></article>
-     <article class="plan"><h3>🥇 LEVEL 3</h3><div class="rate">x3</div><p class="muted">Pro demo level</p><button class="btn claim" data-level="3">Start demo</button></article>
-    </div><div class="notice">Simulation only. No cryptocurrency is mined and no real rewards or returns are generated.</div>
+    <h2>⚡ Virtual Mining</h2>
+    <div class="card" aria-live="polite">
+     <div class="muted">Mining simulator status</div>
+     <div class="amount gold" id="miningStatus">Not running</div>
+     <div class="muted" id="miningTimer">Start one demo level to begin the timer.</div>
+    </div>
+    <div class="plan-grid">
+     <article class="plan"><h3>🥉 LEVEL 1</h3><div class="rate">x1</div><p class="muted">Starter demo level • 1 virtual point/minute</p><button class="btn claim" data-level="1" type="button">Start demo</button></article>
+     <article class="plan"><h3>🥈 LEVEL 2</h3><div class="rate">x2</div><p class="muted">Explorer demo level • 2 virtual points/minute</p><button class="btn claim" data-level="2" type="button">Start demo</button></article>
+     <article class="plan"><h3>🥇 LEVEL 3</h3><div class="rate">x3</div><p class="muted">Pro demo level • 3 virtual points/minute</p><button class="btn claim" data-level="3" type="button">Start demo</button></article>
+    </div>
+    <div class="notice">Demo simulation only. It does not mine cryptocurrency, generate USDT, or create withdrawable rewards. The timer stops if you reload or leave this page.</div>
    </section>
    <section class="page" id="page-deposit"><h2>Deposit</h2><div class="card">Deposits are not enabled. Do not send cryptocurrency to this demo website.</div></section>
    <section class="page" id="page-withdraw"><h2>Withdraw</h2><div class="card">Withdrawals are not enabled. Demo points cannot be withdrawn or exchanged.</div></section>
@@ -84,6 +91,7 @@ button,input{font:inherit}button{cursor:pointer}.top{position:sticky;top:0;z-ind
  const $ = id => document.getElementById(id);
  const authPanel=$("authPanel"), app=$("app"), authMessage=$("authMessage");
  let client=null, points=0, currentPage="dashboard";
+ let miningLevel=0, miningStartedAt=0, miningElapsed=0, miningInterval=null, miningBasePoints=0;
 
  function message(text){authMessage.textContent=text;}
  function setPage(page){
@@ -126,13 +134,53 @@ button,input{font:inherit}button{cursor:pointer}.top{position:sticky;top:0;z-ind
    if(error){message("Could not sign out: "+error.message);return;}
    showAuth();message("You have signed out.");
  }
- function addDemoPoints(level){
-   points += Number(level);
-   $("points").textContent=String(points);
+ function renderMining(){
+   const status=$("miningStatus"),timer=$("miningTimer");
+   document.querySelectorAll(".claim").forEach(btn=>{
+     const level=Number(btn.dataset.level);
+     btn.textContent=(miningLevel===level)?"Stop demo":(miningLevel?"Unavailable while another level runs":"Start demo");
+     btn.disabled=Boolean(miningLevel && miningLevel!==level);
+     btn.setAttribute("aria-pressed",String(miningLevel===level));
+   });
+   if(!miningLevel){status.textContent="Not running";timer.textContent="Start one demo level to begin the timer.";return;}
+   const elapsed=miningElapsed+Math.floor((Date.now()-miningStartedAt)/1000);
+   const mins=Math.floor(elapsed/60),secs=elapsed%60;
+   status.textContent="Level "+miningLevel+" running";
+   timer.textContent="Elapsed: "+String(mins).padStart(2,"0")+":"+String(secs).padStart(2,"0")+" • Virtual rate: "+miningLevel+" point(s)/minute";
+ }
+ function stopMining(){
+   if(!miningLevel)return;
+   miningElapsed+=Math.floor((Date.now()-miningStartedAt)/1000);
+   points=miningBasePoints+(miningElapsed*Number(miningLevel))/60;
+   $("points").textContent=points.toFixed(2);
+   if(miningInterval){clearInterval(miningInterval);miningInterval=null;}
+   const stoppedLevel=miningLevel;
+   miningLevel=0;miningStartedAt=0;miningElapsed=0;
    const row=document.createElement("div");row.className="activity";
-   row.textContent="Demo action: Level "+level+" started • +"+level+" virtual points";
+   row.textContent="Demo mining stopped • Level "+stoppedLevel+" • No cash value";
    const list=$("historyList");if(list.querySelector(".muted"))list.innerHTML="";
    list.prepend(row);
+   renderMining();
+ }
+ function toggleMining(level){
+   level=Number(level);
+   if(![1,2,3].includes(level))return;
+   if(miningLevel===level){stopMining();return;}
+   if(miningLevel!==0)return;
+   miningLevel=level;miningStartedAt=Date.now();miningElapsed=0;miningBasePoints=points;
+   const row=document.createElement("div");row.className="activity";
+   row.textContent="Demo mining started • Level "+level+" • Virtual points only";
+   const list=$("historyList");if(list.querySelector(".muted"))list.innerHTML="";
+   list.prepend(row);
+   renderMining();
+   miningInterval=setInterval(()=>{
+     if(!miningLevel)return;
+     const totalSeconds=miningElapsed+Math.floor((Date.now()-miningStartedAt)/1000);
+     const earned=(totalSeconds*miningLevel)/60;
+     points=miningBasePoints+earned;
+     $("points").textContent=points.toFixed(2);
+     renderMining();
+   },1000);
  }
  function toggleChat(force){
    const box=$("chatBox");const open=force===undefined?box.style.display!=="block":force;
@@ -150,11 +198,12 @@ button,input{font:inherit}button{cursor:pointer}.top{position:sticky;top:0;z-ind
    $("loginBtn").addEventListener("click",login);
    $("logoutBtn").addEventListener("click",logout);
    document.querySelectorAll(".navbtn[data-page]").forEach(btn=>btn.addEventListener("click",()=>setPage(btn.dataset.page)));
-   document.querySelectorAll(".claim").forEach(btn=>btn.addEventListener("click",()=>addDemoPoints(btn.dataset.level)));
+   document.querySelectorAll(".claim").forEach(btn=>btn.addEventListener("click",()=>toggleMining(btn.dataset.level)));
    $("chatNav").addEventListener("click",()=>toggleChat());
    $("chatFab").addEventListener("click",()=>toggleChat());
    $("closeChat").addEventListener("click",()=>toggleChat(false));
    $("chatForm").addEventListener("submit",sendChat);
+   window.addEventListener("beforeunload",()=>{if(miningInterval)clearInterval(miningInterval);});
    client.auth.getSession().then(({data,error})=>{
      if(error){message("Session check failed: "+error.message);return;}
      if(data.session)showApp(data.session.user);
