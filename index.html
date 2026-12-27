@@ -1,41 +1,171 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>JUNO CRYPTO — Dashboard</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>JUNO CRYPTO</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--bg:#08090d;--panel:#111319;--panel2:#171a22;--gold:#f7bd35;--gold2:#ffe08a;--muted:#a9abb4;--line:#3a2d16;--green:#72df8b}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% 10%,#30200b 0,transparent 35%),var(--bg);color:#f5f3ed;font:15px Inter,system-ui,Arial,sans-serif}
-button{font:inherit;cursor:pointer}.top{height:78px;border-bottom:1px solid #55401b;background:#090a0eeb;display:flex;align-items:center;justify-content:space-between;padding:0 24px;position:sticky;top:0;z-index:5}.brand{display:flex;align-items:center;gap:13px}.coin{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;border:3px solid var(--gold);color:var(--gold2);font-size:28px;font-weight:900;box-shadow:0 0 18px #d99a2870,inset 0 0 12px #d99a2870}.brand strong{font-size:27px;letter-spacing:2px;color:var(--gold);text-shadow:0 0 15px #e5a32355}.brand small{display:block;color:#ddd;margin-top:2px}.user{border:1px solid #38312a;background:#15161b;border-radius:30px;padding:9px 14px;color:white}.layout{display:grid;grid-template-columns:190px minmax(0,1fr);gap:18px;max-width:1440px;margin:auto;padding:18px}.side{background:linear-gradient(180deg,#111319,#090a0d);border:1px solid #342a1b;border-radius:17px;padding:15px 10px;min-height:calc(100vh - 115px)}.nav{display:flex;align-items:center;gap:12px;padding:13px 12px;border-radius:10px;color:#d6d6d9;margin:4px 0}.nav.active{background:linear-gradient(90deg,#a66d08,#f5bd37);color:#17120a;font-weight:800;box-shadow:0 0 17px #e4a62e55}.nav .ic{font-size:19px;width:23px;text-align:center}.secure{margin:45px 8px 8px;padding:17px 10px;text-align:center;border:1px solid #55401d;border-radius:13px;color:var(--gold2);background:#17140f}.content{min-width:0}.hero{min-height:250px;border:1px solid #493719;border-radius:18px;overflow:hidden;display:flex;align-items:center;justify-content:space-between;padding:30px;background:linear-gradient(105deg,#10151d 0%,#111319 46%,#33200b 100%);position:relative}.hero:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 68% 55%,#f4a91e40,transparent 25%),linear-gradient(90deg,transparent,#0005);pointer-events:none}.ape{font-size:110px;filter:drop-shadow(0 10px 20px #000);z-index:1}.hero-copy{z-index:1;max-width:460px}.hero h1{font-size:clamp(27px,4vw,43px);margin:0 0 8px;color:var(--gold);letter-spacing:2px;text-shadow:0 0 16px #e6a32a55}.hero p{font-size:20px;font-weight:700;margin:0 0 17px}.tag{display:inline-block;background:linear-gradient(90deg,#d28b0b,#ffe08a);color:#201606;padding:9px 17px;border-radius:8px;font-weight:900;transform:skew(-5deg)}.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:16px 0}.panel{background:linear-gradient(145deg,#171a21,#0d0f14);border:1px solid #4a391d;border-radius:15px;padding:18px;box-shadow:0 8px 25px #0006}.wallet,.bonus{display:flex;align-items:center;gap:16px;justify-content:space-between}.symbol{font-size:38px;color:var(--gold)}.label{color:#b9bac2;font-weight:650}.amount{font-size:29px;font-weight:900;margin:4px 0}.green{color:var(--green)}.gold{color:var(--gold)}.sub{font-size:13px;color:var(--muted)}.btn{border:0;border-radius:9px;padding:12px 17px;background:linear-gradient(180deg,#ffe17a,#d99209);color:#1b1407;font-weight:900;box-shadow:0 4px 15px #e5a32345}.btn.secondary{background:#242630;color:#eee;border:1px solid #65502d;box-shadow:none}.plans{margin-top:16px}.section-title{font-size:21px;font-weight:900;color:var(--gold2);margin:0 0 13px}.plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.plan{border:1px solid #6a5329;border-radius:14px;padding:15px;background:linear-gradient(160deg,#1c1c21,#0d0f13);text-align:center}.plan:nth-child(2){border-color:#68768f}.plan:nth-child(3){border-color:#8054a5}.plan h3{margin:0 0 12px}.rate{font-size:35px;font-weight:1000;color:#ffcf54}.daily{font-weight:800;letter-spacing:2px}.plan .desc{font-size:12px;color:#c5c4c0;margin:8px 0}.metric{background:#20222a;border-radius:8px;padding:9px;margin:10px 0;color:#d8d7d3;font-size:12px;line-height:1.8}.plan .btn{width:100%;margin-top:10px}.log{margin-top:16px}.logrow{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.pill{background:#12341e;color:#91f2a8;border:1px solid #28683a;padding:6px 10px;border-radius:30px;font-size:12px}.footer{text-align:center;color:#888;font-size:12px;padding:28px 10px}.chat-fab{position:fixed;right:22px;bottom:22px;z-index:20;border:0;border-radius:50%;width:60px;height:60px;background:linear-gradient(180deg,#ffe17a,#d99209);color:#1b1407;font-size:25px;box-shadow:0 5px 22px #e5a32370}.chat-box{display:none;position:fixed;right:22px;bottom:94px;width:min(350px,calc(100vw - 28px));height:430px;z-index:21;background:#111319;border:1px solid #705322;border-radius:16px;box-shadow:0 12px 45px #000b;overflow:hidden}.chat-head{background:linear-gradient(90deg,#a66d08,#f5bd37);color:#17120a;padding:14px;font-weight:900;display:flex;justify-content:space-between}.chat-messages{height:315px;overflow:auto;padding:13px;display:flex;flex-direction:column;gap:10px}.bubble{max-width:85%;padding:10px 12px;border-radius:12px;background:#252832;color:#eee;font-size:13px;line-height:1.45}.bubble.user{align-self:flex-end;background:#72500f;color:#fff}.chat-compose{display:flex;gap:7px;padding:10px;border-top:1px solid #3b301e}.chat-compose input{min-width:0;flex:1;background:#20232b;border:1px solid #48402e;border-radius:8px;padding:10px;color:white}.chat-compose button{border:0;border-radius:8px;background:#e5a323;color:#1a1307;font-weight:900;padding:0 13px}.notice{font-size:12px;color:#b9b4a7;border-top:1px solid #29251d;padding-top:12px;margin-top:12px}
-@media(max-width:850px){.layout{grid-template-columns:1fr;padding:10px}.side{min-height:0;display:flex;overflow:auto;gap:5px;padding:8px}.nav{white-space:nowrap;margin:0;padding:10px}.secure{display:none}.hero{min-height:210px;padding:20px}.ape{font-size:80px}.stats{grid-template-columns:1fr}.plan-grid{grid-template-columns:1fr}.top{padding:0 12px}.brand strong{font-size:20px}.coin{width:43px;height:43px}.user{font-size:12px}}
-@media(max-width:480px){.hero{display:block}.ape{font-size:66px;float:left;margin-right:12px}.hero p{font-size:16px}.amount{font-size:24px}.wallet,.bonus{align-items:flex-start}.btn{padding:10px 12px}}
+:root{--bg:#090a0e;--panel:#151820;--panel2:#1c202a;--gold:#e5b64e;--gold2:#ffdf83;--muted:#aeb2bd;--line:#49391e;--green:#7be0a0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 80% 0%,#33230b 0,transparent 38%),var(--bg);color:#f7f5ef;font:16px system-ui,Arial,sans-serif}
+button,input{font:inherit}button{cursor:pointer}.top{position:sticky;top:0;z-index:5;background:#0c0d11ed;border-bottom:1px solid var(--line);padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px}.brand{display:flex;align-items:center;gap:11px}.coin{width:45px;height:45px;border:2px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold2);font-weight:900;font-size:24px;box-shadow:0 0 15px #e5b64e55}.brand b{color:var(--gold);font-size:22px;letter-spacing:1px}.brand small{display:block;color:var(--muted);font-size:12px}.userbox{color:#fff;background:#20232b;border:1px solid #51452e;border-radius:24px;padding:9px 12px;font-size:13px}
+.auth{width:min(440px,calc(100% - 28px));margin:38px auto;padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:17px}.auth h1{color:var(--gold);font-size:25px}.auth p{color:var(--muted);line-height:1.5}.auth input,.chat-compose input{width:100%;padding:14px;margin:8px 0;background:#222630;color:#fff;border:1px solid #4b4f5a;border-radius:9px}.actions{display:flex;gap:9px;margin-top:10px}.btn{border:0;border-radius:9px;padding:12px 16px;background:linear-gradient(180deg,var(--gold2),#d49a28);color:#1c1609;font-weight:800}.btn.alt{background:#292d37;color:#fff;border:1px solid #5b5039}.actions .btn{flex:1}.message{color:var(--gold2);min-height:22px;overflow-wrap:anywhere;font-size:14px;margin-top:10px}
+#app{display:none}.layout{max-width:1250px;margin:auto;padding:16px;display:grid;grid-template-columns:205px minmax(0,1fr);gap:16px}.side{background:#11141a;border:1px solid var(--line);border-radius:15px;padding:10px;height:max-content;position:sticky;top:80px}.navbtn{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:1px solid transparent;color:#e5e5e8;padding:13px 12px;border-radius:9px;margin:3px 0}.navbtn.active,.navbtn:hover{background:linear-gradient(90deg,#8e620e,#e5b64e);color:#17120a;font-weight:800}.content{min-width:0}.page{display:none}.page.active{display:block}.hero,.card{background:linear-gradient(145deg,#191d26,#101218);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:15px}.hero{min-height:205px;display:flex;align-items:center;gap:18px;background:linear-gradient(110deg,#141a24,#17130c)}.mascot{font-size:76px}.hero h1{color:var(--gold);font-size:clamp(26px,4vw,40px);margin:0 0 8px}.hero p{font-weight:650;margin:0 0 12px}.muted{color:var(--muted);font-size:13px;line-height:1.5}.stats,.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.amount{font-size:29px;font-weight:900;margin:8px 0}.gold{color:var(--gold)}.green{color:var(--green)}h2{color:var(--gold);margin:0 0 15px}.plan-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.plan{background:#101319;border:1px solid #5a4727;border-radius:13px;padding:16px}.rate{font-size:32px;color:var(--gold);font-weight:900}.plan .btn{width:100%;margin-top:12px}.notice{border-top:1px solid #393126;padding-top:12px;margin-top:14px;color:var(--muted);font-size:12px;line-height:1.5}.activity{padding:10px 0;border-bottom:1px solid #333}.chat-fab{position:fixed;right:18px;bottom:18px;z-index:8;border:0;border-radius:50%;width:58px;height:58px;background:linear-gradient(180deg,var(--gold2),#d49a28);font-size:23px}.chat-box{display:none;position:fixed;right:15px;bottom:88px;width:min(360px,calc(100vw - 30px));height:420px;z-index:9;background:var(--panel);border:1px solid var(--gold);border-radius:15px;overflow:hidden;box-shadow:0 12px 35px #000b}.chat-head{background:linear-gradient(90deg,#a87512,var(--gold2));color:#17120a;padding:13px;font-weight:900;display:flex;justify-content:space-between}.chat-messages{height:315px;overflow:auto;padding:12px}.bubble{padding:10px 12px;border-radius:12px;background:#282d38;margin:8px 0;max-width:88%;overflow-wrap:anywhere}.bubble.me{margin-left:auto;background:#725315}.chat-compose{display:flex;gap:7px;padding:8px;border-top:1px solid #393126}.chat-compose input{margin:0;min-width:0}.chat-compose button{border:0;border-radius:8px;padding:0 12px;background:var(--gold);font-weight:800}
+@media(max-width:760px){.layout{display:block;padding:9px}.side{position:static;display:flex;overflow-x:auto;gap:5px;margin-bottom:13px;padding:7px}.navbtn{white-space:nowrap;width:auto;flex:0 0 auto;padding:10px;font-size:13px}.secure{display:none}.hero{min-height:170px;padding:16px}.mascot{font-size:60px}.stats,.plan-grid{grid-template-columns:1fr}.top{padding:11px}.brand b{font-size:18px}.coin{width:39px;height:39px}.userbox{max-width:125px;overflow:hidden;text-overflow:ellipsis}.card{padding:16px}}
 </style>
 </head>
 <body>
-<header class="top"><div class="brand"><div class="coin">₮</div><div><strong>JUNO CRYPTO</strong><small>Mine&nbsp; • &nbsp;Earn&nbsp; • &nbsp;Learn</small></div></div><button class="user">🟡 Mehdi&nbsp;⌄</button></header>
-<div class="layout">
-<aside class="side">
-<div class="nav active"><span class="ic">⌂</span>Dashboard</div><div class="nav"><span class="ic">⚒</span>Mining</div><div class="nav"><span class="ic">▣</span>Deposit</div><div class="nav"><span class="ic">⇧</span>Withdraw</div><div class="nav"><span class="ic">◷</span>History</div><div class="nav"><span class="ic">♙</span>Referrals</div><div class="nav"><span class="ic">⚙</span>Settings</div><div class="nav"><span class="ic">☏</span>Support</div><div class="nav" onclick="toggleChat()"><span class="ic">💬</span>Chat</div><div class="nav"><span class="ic">⇥</span>Logout</div>
-<div class="secure">🛡️<br><b>Secure &amp; Reliable</b><br><small>Demo interface</small></div>
-</aside>
-<main class="content">
-<section class="hero"><div class="ape">🐵</div><div class="hero-copy"><h1>JUNO CRYPTO</h1><p>Your Virtual Mining Experience</p><span class="tag">Explore. Learn. Grow.</span></div></section>
-<div class="stats">
-<section class="panel wallet"><div><div class="label">Virtual Wallet Balance</div><div class="amount">0.000000 <span class="green">USDT</span></div><div class="sub">Demo points • No monetary value</div></div><button class="btn" onclick="alert('Deposits are disabled in this demo.')">＋ View details</button></section>
-<section class="panel bonus"><div><div class="symbol">🎁</div><div class="label">Accrued Demo Points</div><div class="amount gold" id="points">+0.000000</div><div class="sub">Simulation counter — not withdrawable</div></div><button class="btn secondary" onclick="claim()">Claim demo points</button></section>
+<header class="top">
+ <div class="brand"><div class="coin">₮</div><div><b>JUNO CRYPTO</b><small>Mine • Learn • Explore</small></div></div>
+ <button id="userBadge" class="userbox" type="button" style="display:none">Account</button>
+</header>
+
+<section class="auth" id="authPanel">
+ <h1>Welcome to JUNO CRYPTO</h1><p>Create your account or sign in with the email you already registered.</p>
+ <input id="email" type="email" placeholder="Email address" autocomplete="email">
+ <input id="password" type="password" placeholder="Password" autocomplete="current-password">
+ <div class="actions"><button class="btn" id="signupBtn" type="button">Create account</button><button class="btn alt" id="loginBtn" type="button">Login</button></div>
+ <div class="message" id="authMessage" role="status"></div>
+ <div class="notice">Demo interface only. No real mining, deposits, withdrawals or financial returns are provided.</div>
+</section>
+
+<div id="app">
+ <div class="layout">
+  <aside class="side" aria-label="Main navigation">
+   <button class="navbtn active" data-page="dashboard">⌂ Dashboard</button>
+   <button class="navbtn" data-page="mining">⚒ Mining</button>
+   <button class="navbtn" data-page="deposit">＋ Deposit</button>
+   <button class="navbtn" data-page="withdraw">⇧ Withdraw</button>
+   <button class="navbtn" data-page="history">◷ History</button>
+   <button class="navbtn" data-page="referrals">♧ Referrals</button>
+   <button class="navbtn" data-page="settings">⚙ Settings</button>
+   <button class="navbtn" data-page="support">? Support</button>
+   <button class="navbtn" id="chatNav" type="button">💬 Chat</button>
+   <button class="navbtn" id="logoutBtn" type="button">⇥ Logout</button>
+  </aside>
+  <main class="content">
+   <section class="page active" id="page-dashboard">
+    <div class="hero"><div class="mascot">🐵</div><div><h1>JUNO CRYPTO</h1><p>Your virtual mining experience</p><span class="muted">Secure account • Demo interface</span></div></div>
+    <div class="stats">
+     <div class="card"><div class="muted">Virtual Wallet Balance</div><div class="amount">0.000000 <span class="green">USDT</span></div><div class="muted">Demo display only — no cash value</div></div>
+     <div class="card"><div class="muted">Accumulated Demo Points</div><div class="amount gold" id="points">0</div><div class="muted">Virtual points only — not withdrawable</div></div>
+    </div>
+    <div class="card"><h2>Welcome</h2><p class="muted">Your account is connected through Supabase Authentication. Use the navigation buttons to open each section.</p></div>
+   </section>
+   <section class="page" id="page-mining">
+    <h2>⚡ Virtual Mining</h2><div class="plan-grid">
+     <article class="plan"><h3>🥉 LEVEL 1</h3><div class="rate">x1</div><p class="muted">Starter demo level</p><button class="btn claim" data-level="1">Start demo</button></article>
+     <article class="plan"><h3>🥈 LEVEL 2</h3><div class="rate">x2</div><p class="muted">Explorer demo level</p><button class="btn claim" data-level="2">Start demo</button></article>
+     <article class="plan"><h3>🥇 LEVEL 3</h3><div class="rate">x3</div><p class="muted">Pro demo level</p><button class="btn claim" data-level="3">Start demo</button></article>
+    </div><div class="notice">Simulation only. No cryptocurrency is mined and no real rewards or returns are generated.</div>
+   </section>
+   <section class="page" id="page-deposit"><h2>Deposit</h2><div class="card">Deposits are not enabled. Do not send cryptocurrency to this demo website.</div></section>
+   <section class="page" id="page-withdraw"><h2>Withdraw</h2><div class="card">Withdrawals are not enabled. Demo points cannot be withdrawn or exchanged.</div></section>
+   <section class="page" id="page-history"><h2>Activity History</h2><div class="card" id="historyList"><p class="muted">No activity yet.</p></div></section>
+   <section class="page" id="page-referrals"><h2>Referrals</h2><div class="card">Referral tracking is not connected yet.</div></section>
+   <section class="page" id="page-settings"><h2>Settings</h2><div class="card">Signed in as: <b id="accountEmail"></b></div></section>
+   <section class="page" id="page-support"><h2>Support</h2><div class="card">Open Chat to write a demo message. Messages are not sent to a support agent yet.</div></section>
+   <footer class="notice">© 2026 JUNO CRYPTO • Demo version</footer>
+  </main>
+ </div>
 </div>
-<section class="panel plans"><h2 class="section-title">⚡ Virtual Miner Levels</h2><div class="plan-grid">
-<article class="plan"><h3>👑 LEVEL 1</h3><div class="rate">x1</div><div class="daily">STARTER</div><div class="desc">Virtual speed • Demo mode</div><div class="metric">◷ Basic simulation<br>▣ Learning missions<br>◎ No deposit required</div><button class="btn" onclick="choose('Starter')">Start demo</button></article>
-<article class="plan"><h3>💠 LEVEL 2</h3><div class="rate">x2</div><div class="daily">EXPLORER</div><div class="desc">Virtual speed • Demo mode</div><div class="metric">◷ Faster animation<br>▣ More learning missions<br>◎ No deposit required</div><button class="btn" onclick="choose('Explorer')">Start demo</button></article>
-<article class="plan"><h3>💎 LEVEL 3</h3><div class="rate">x3</div><div class="daily">PRO</div><div class="desc">Virtual speed • Demo mode</div><div class="metric">◷ Advanced animation<br>▣ Extra learning missions<br>◎ No deposit required</div><button class="btn" onclick="choose('Pro')">Start demo</button></article>
-</div><div class="notice">Virtual mining simulation only. No real cryptocurrency is mined, no hashrate is provided, and demo points have no cash value.</div></section>
-<section class="panel log"><div class="logrow"><h2 class="section-title">▤ Activity Log</h2><span class="pill">DEMO ACCOUNT</span></div><div class="logrow"><div><b id="activity">No activity yet</b><div class="sub">Your demo actions will appear here.</div></div><span class="sub">—</span></div></section>
-<footer class="footer">© 2026 JUNO CRYPTO. All rights reserved.</footer>
-</main></div>
-<div class="chat-box" id="chatBox"><div class="chat-head"><span>💬 JUNO LIVE CHAT</span><button onclick="toggleChat()" style="border:0;background:transparent;color:#17120a;font-size:20px">×</button></div><div class="chat-messages" id="chatMessages"><div class="bubble">Welcome to JUNO CRYPTO support. How can we help you?</div><div class="sub">Demo chat interface — messages are not sent to an operator yet.</div></div><form class="chat-compose" onsubmit="sendChat(event)"><input id="chatInput" placeholder="Write a message..." autocomplete="off"><button type="submit">Send</button></form></div><button class="chat-fab" onclick="toggleChat()" aria-label="Open chat">💬</button>
+
+<div class="chat-box" id="chatBox">
+ <div class="chat-head"><span>💬 JUNO LIVE CHAT</span><button id="closeChat" type="button" aria-label="Close chat">×</button></div>
+ <div class="chat-messages" id="chatMessages"><div class="bubble">Welcome! This is a demo chat window.</div><div class="muted">Messages stay in this browser page and are not sent to an operator.</div></div>
+ <form class="chat-compose" id="chatForm"><input id="chatInput" placeholder="Write a message..." autocomplete="off" required><button type="submit">Send</button></form>
+</div>
+<button class="chat-fab" id="chatFab" type="button" aria-label="Open chat" style="display:none">💬</button>
+
 <script>
-function toggleChat(){const box=document.getElementById('chatBox');box.style.display=box.style.display==='block'?'none':'block';}
-function sendChat(e){e.preventDefault();const input=document.getElementById('chatInput');const value=input.value.trim();if(!value)return;const area=document.getElementById('chatMessages');const msg=document.createElement('div');msg.className='bubble user';msg.textContent=value;area.appendChild(msg);input.value='';area.scrollTop=area.scrollHeight;const note=document.createElement('div');note.className='sub';note.textContent='Message saved in this demo page only. Live support connection is not configured.';area.appendChild(note);area.scrollTop=area.scrollHeight;}
-let points=0;function claim(){points+=0.001;document.getElementById('points').textContent='+'+points.toFixed(6);document.getElementById('activity').textContent='Claimed demo points: '+points.toFixed(6);alert('Demo points added. They have no monetary value.')}function choose(level){document.getElementById('activity').textContent='Selected virtual level: '+level;alert(level+' virtual simulation activated. No payment required.')}
+(() => {
+ const SUPABASE_URL = "https://hvvtdluomlulvjwjpcuu.supabase.co";
+ const SUPABASE_KEY = "sb_publishable_QkOcfZ7LNVjUr8H8Jnzhdw_pAUodiH0";
+ const $ = id => document.getElementById(id);
+ const authPanel=$("authPanel"), app=$("app"), authMessage=$("authMessage");
+ let client=null, points=0, currentPage="dashboard";
+
+ function message(text){authMessage.textContent=text;}
+ function setPage(page){
+   const target=$("page-"+page);
+   if(!target)return;
+   document.querySelectorAll(".page").forEach(el=>el.classList.remove("active"));
+   document.querySelectorAll(".navbtn[data-page]").forEach(el=>el.classList.toggle("active",el.dataset.page===page));
+   target.classList.add("active"); currentPage=page;
+   window.scrollTo({top:0,behavior:"smooth"});
+ }
+ function showApp(user){
+   authPanel.style.display="none"; app.style.display="block";
+   $("userBadge").style.display="block"; $("chatFab").style.display="block";
+   $("userBadge").textContent=(user.email||"Account").split("@")[0]+" ▾";
+   $("accountEmail").textContent=user.email||"";
+   setPage("dashboard");
+ }
+ function showAuth(){
+   app.style.display="none";authPanel.style.display="block";$("userBadge").style.display="none";$("chatFab").style.display="none";$("chatBox").style.display="none";
+ }
+ async function signup(){
+   const email=$("email").value.trim(),password=$("password").value;
+   if(!email||password.length<6){message("Enter a valid email and a password of at least 6 characters.");return;}
+   message("Creating account…");
+   const {data,error}=await client.auth.signUp({email,password});
+   if(error){message(error.message);return;}
+   if(data.session&&data.user){showApp(data.user);message("");}
+   else message("Account created. Check your email and confirm the address, then return here and log in.");
+ }
+ async function login(){
+   const email=$("email").value.trim(),password=$("password").value;
+   if(!email||!password){message("Enter your registered email and password.");return;}
+   message("Signing in…");
+   const {data,error}=await client.auth.signInWithPassword({email,password});
+   if(error){message(error.message);return;}
+   showApp(data.user);message("");
+ }
+ async function logout(){
+   const {error}=await client.auth.signOut();
+   if(error){message("Could not sign out: "+error.message);return;}
+   showAuth();message("You have signed out.");
+ }
+ function addDemoPoints(level){
+   points += Number(level);
+   $("points").textContent=String(points);
+   const row=document.createElement("div");row.className="activity";
+   row.textContent="Demo action: Level "+level+" started • +"+level+" virtual points";
+   const list=$("historyList");if(list.querySelector(".muted"))list.innerHTML="";
+   list.prepend(row);
+ }
+ function toggleChat(force){
+   const box=$("chatBox");const open=force===undefined?box.style.display!=="block":force;
+   box.style.display=open?"block":"none";
+ }
+ function sendChat(e){
+   e.preventDefault();const input=$("chatInput"),value=input.value.trim();if(!value)return;
+   const bubble=document.createElement("div");bubble.className="bubble me";bubble.textContent=value;
+   $("chatMessages").appendChild(bubble);input.value="";$("chatMessages").scrollTop=$("chatMessages").scrollHeight;
+ }
+ function init(){
+   if(!window.supabase){message("The login service could not load. Check your internet connection and reload.");return;}
+   client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+   $("signupBtn").addEventListener("click",signup);
+   $("loginBtn").addEventListener("click",login);
+   $("logoutBtn").addEventListener("click",logout);
+   document.querySelectorAll(".navbtn[data-page]").forEach(btn=>btn.addEventListener("click",()=>setPage(btn.dataset.page)));
+   document.querySelectorAll(".claim").forEach(btn=>btn.addEventListener("click",()=>addDemoPoints(btn.dataset.level)));
+   $("chatNav").addEventListener("click",()=>toggleChat());
+   $("chatFab").addEventListener("click",()=>toggleChat());
+   $("closeChat").addEventListener("click",()=>toggleChat(false));
+   $("chatForm").addEventListener("submit",sendChat);
+   client.auth.getSession().then(({data,error})=>{
+     if(error){message("Session check failed: "+error.message);return;}
+     if(data.session)showApp(data.session.user);
+     else showAuth();
+   });
+   client.auth.onAuthStateChange((event,session)=>{
+     if(event==="SIGNED_IN"&&session)showApp(session.user);
+     if(event==="SIGNED_OUT")showAuth();
+   });
+ }
+ init();
+})();
 </script>
 </body></html>
